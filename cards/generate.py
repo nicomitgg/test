@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Erzeugt aus songs.json das Druck-PDF (A4, beidseitig, lange Kante)."""
+"""Erzeugt aus jeder Songliste ein Druck-PDF (A4, beidseitig, lange Kante)."""
 import json
 import re
 from pathlib import Path
@@ -14,8 +14,10 @@ from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.pdfgen import canvas
 
 HERE = Path(__file__).resolve().parent
-SONGS = HERE.parent / "songs.json"
-OUT = HERE / "karten.pdf"
+DECKS = {
+    HERE.parent / "songs.json": HERE / "karten.pdf",
+    HERE.parent / "songs-asozial.json": HERE / "karten-asozial.pdf",
+}
 
 CARD = 50 * mm
 COLS, ROWS = 3, 4
@@ -27,9 +29,8 @@ FONT = "Anton"
 COLORS = ["#FFD23F", "#FF7A59", "#6EDCC4", "#B79CFF", "#8CCBFF"]
 
 
-def load_songs():
-    songs = json.loads(SONGS.read_text(encoding="utf-8"))
-    seen = set()
+def load_songs(source, seen):
+    songs = json.loads(source.read_text(encoding="utf-8"))
     for s in songs:
         sid = s["spotifyId"]
         if not re.fullmatch(r"[A-Za-z0-9]{22}", sid):
@@ -120,10 +121,8 @@ def draw_back(c, x, y, song):
         c.drawCentredString(cx, y + 5 * mm + (len(lines) - 1 - i) * size * 1.25, line)
 
 
-def main():
-    pdfmetrics.registerFont(TTFont(FONT, str(HERE / "fonts" / "Anton-Regular.ttf")))
-    songs = load_songs()
-    c = canvas.Canvas(str(OUT), pagesize=A4, invariant=1)
+def write_pdf(songs, out):
+    c = canvas.Canvas(str(out), pagesize=A4, invariant=1)
     c.setTitle("Deutschrap-Hitster Karten")
     # Druckdialoge sollen nicht verkleinern
     c.setViewerPreference("PrintScaling", "None")
@@ -142,7 +141,14 @@ def main():
             draw_back(c, *cell(i, True), song)
         c.showPage()
     c.save()
-    print(f"{len(songs)} Karten -> {OUT}")
+    print(f"{len(songs)} Karten -> {out}")
+
+
+def main():
+    pdfmetrics.registerFont(TTFont(FONT, str(HERE / "fonts" / "Anton-Regular.ttf")))
+    seen = set()  # über alle Listen, damit kein Song doppelt vorkommt
+    for source, out in DECKS.items():
+        write_pdf(load_songs(source, seen), out)
 
 
 if __name__ == "__main__":
