@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#17151f">
+  <title>Deutschrap-Hitster</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon.png">
+  <link rel="apple-touch-icon" href="icon.png">
+  <link rel="stylesheet" href="style.css">
+  <script src="vendor/jsQR.js" defer></script>
+  <script src="app.js" type="module"></script>
+</head>
+<body>
+  <header>
+    <h1>Deutschrap-Hitster</h1>
+    <button id="logout" class="link" hidden>Abmelden</button>
+  </header>
+
+  <main>
+    <section id="setup" hidden>
+      <h2>Einmal einrichten</h2>
+      <p>Leg im Spotify Developer Dashboard eine App an und trag dort diese Redirect-URI ein:</p>
+      <p><code id="redirect-uri"></code></p>
+      <form id="setup-form">
+        <label for="client-id">Client-ID der Spotify-App</label>
+        <input id="client-id" autocomplete="off" autocapitalize="off" spellcheck="false" required>
+        <button class="primary">Speichern</button>
+      </form>
+    </section>
+
+    <section id="login" hidden>
+      <h2>Karte scannen, Song hören, Jahr raten</h2>
+      <p>Die Songs laufen über dein Spotify-Konto. Dafür brauchst du Premium.</p>
+      <button id="login-button" class="primary">Mit Spotify anmelden</button>
+    </section>
+
+    <section id="home" hidden>
+      <h2>Bereit?</h2>
+      <div id="device-row" hidden>
+        <label for="device">Musik läuft auf</label>
+        <select id="device"></select>
+      </div>
+      <div id="no-device" hidden>
+        <p>Kein Gerät gefunden. Öffne Spotify, spiel kurz etwas ab und komm zurück.</p>
+        <a class="button" href="spotify:">Spotify öffnen</a>
+      </div>
+      <button id="refresh">Geräte neu suchen</button>
+      <button id="scan-button" class="primary" disabled>Karte scannen</button>
+    </section>
+
+    <section id="scan" hidden>
+      <h2>QR-Code vor die Kamera halten</h2>
+      <div class="camera"><video id="video" playsinline muted></video></div>
+      <button id="cancel">Abbrechen</button>
+    </section>
+
+    <section id="play" hidden>
+      <h2>Aus welchem Jahr ist der Song?</h2>
+      <div id="record" aria-hidden="true"><span>?</span></div>
+      <div class="row">
+        <button id="toggle">Weiter</button>
+        <button id="restart">Von vorn</button>
+      </div>
+      <button id="next" class="primary">Nächste Karte</button>
+      <button id="home-button" class="link">Gerät wechseln</button>
+    </section>
+  </main>
+
+  <div id="message" role="alert" hidden>
+    <p id="message-text"></p>
+    <a id="open-spotify" class="button" href="spotify:" hidden>Spotify öffnen</a>
+  </div>
+</body>
+</html>

@@ -1,1 +1,51 @@
-# test
+# Deutschrap-Hitster
+
+Partyspiel mit Deutschrap: Karte scannen, Song hören, Jahr raten.
+
+- `cards/karten.pdf`: 20 Karten (5 x 5 cm) zum Ausdrucken
+- `cards/karten-asozial.pdf`: Erweiterung mit 50 asozialen Songs (derbe Texte und Titel)
+- `docs/`: die Web-App für iPhone und Android
+- `songs.json`, `songs-asozial.json`: die Songlisten
+
+## Einrichten
+
+Du brauchst Spotify Premium.
+
+1. **App veröffentlichen:** Auf GitHub unter *Settings > Pages* den Branch und den Ordner `/docs` auswählen. Bei einem privaten Repo braucht das einen bezahlten GitHub-Plan. Die App liegt danach unter `https://<name>.github.io/<repo>/`.
+2. **Spotify-App anlegen:** Im [Spotify Developer Dashboard](https://developer.spotify.com/dashboard) eine App erstellen, "Web API" auswählen und als Redirect-URI genau die Adresse eintragen, die die Web-App beim ersten Start anzeigt (mit `/` am Ende).
+3. **Client-ID eintragen:** Entweder beim ersten Start in der Web-App oder dauerhaft für alle in `docs/config.js`. Sie ist nicht geheim. Das *Client Secret* wird nicht gebraucht und gehört nicht ins Repo.
+4. **Weitere Konten:** Wer sich mit einem anderen Spotify-Konto anmelden will, muss im Dashboard unter *User Management* freigegeben sein (höchstens 5 Konten). Für einen Spieleabend reicht ein Konto.
+
+Am Handy lässt sich die Seite über "Zum Home-Bildschirm" wie eine App ablegen.
+
+## Drucken
+
+`cards/karten.pdf` und `cards/karten-asozial.pdf` auf A4 drucken, am besten auf Papier ab 200 g/m²:
+
+- **Beidseitig, an langer Kante spiegeln**
+- **100 % / tatsächliche Größe**, nicht "an Seite anpassen"
+
+Druck zuerst Blatt 1 zur Probe. Danach an den Schnittmarken schneiden.
+
+## Spielen
+
+1. Spotify öffnen, kurz etwas abspielen und zurück zur Web-App wechseln. Dann ist das Handy (oder die Box) als Gerät auswählbar.
+2. Jeder bekommt eine Karte und legt sie mit dem Jahr nach oben vor sich. Das ist der Start der eigenen Zeitleiste.
+3. Reihum: oberste Karte scannen, ohne die Rückseite anzusehen. Song anhören und die Karte dort in die Zeitleiste legen, wo sie zeitlich hingehört.
+4. Umdrehen. Stimmt die Position, bleibt die Karte liegen. Sonst kommt sie weg. Bei gleichem Jahr gelten beide Seiten.
+5. Wer zuerst 5 Karten hat, gewinnt.
+
+**Nicht spicken:** Sperrbildschirm und Spotify-App zeigen den Titel, ebenso die normale Handykamera beim Scannen. Also immer in der Web-App scannen.
+
+## Eigene Karten
+
+Songs in `songs.json` oder `songs-asozial.json` ergänzen. Die `spotifyId` steht im Spotify-Link hinter `/track/`. Als Jahr zählt die Erstveröffentlichung. Dann:
+
+```sh
+pip install -r cards/requirements.txt
+python cards/generate.py
+```
+
+## Lizenzen Dritter
+
+Schrift [Anton](https://github.com/googlefonts/AntonFont) (OFL 1.1), QR-Scanner [jsQR](https://github.com/cozmo/jsQR) (Apache 2.0). Privates Fanprojekt ohne Verbindung zu Hitster oder Spotify.
