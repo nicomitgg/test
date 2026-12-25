@@ -1,0 +1,149 @@
+#!/usr/bin/env python3
+"""Erzeugt aus songs.json das Druck-PDF (A4, beidseitig, lange Kante)."""
+import json
+import re
+from pathlib import Path
+
+import segno
+from reportlab.lib.colors import HexColor, black, white
+from reportlab.lib.pagesizes import A4
+from reportlab.lib.units import mm
+from reportlab.lib.utils import simpleSplit
+from reportlab.pdfbase import pdfmetrics
+from reportlab.pdfbase.ttfonts import TTFont
+from reportlab.pdfgen import canvas
+
+HERE = Path(__file__).resolve().parent
+SONGS = HERE.parent / "songs.json"
+OUT = HERE / "karten.pdf"
+
+CARD = 50 * mm
+COLS, ROWS = 3, 4
+QR = 34 * mm  # inklusive Ruhezone
+BLEED = 2 * mm  # Farbe läuft außen über die Schnittkante
+W, H = A4
+X0, Y0 = (W - COLS * CARD) / 2, (H - ROWS * CARD) / 2
+FONT = "Anton"
+COLORS = ["#FFD23F", "#FF7A59", "#6EDCC4", "#B79CFF", "#8CCBFF"]
+
+
+def load_songs():
+    songs = json.loads(SONGS.read_text(encoding="utf-8"))
+    seen = set()
+    for s in songs:
+        sid = s["spotifyId"]
+        if not re.fullmatch(r"[A-Za-z0-9]{22}", sid):
+            raise SystemExit(f"Ungültige Spotify-ID bei {s['title']!r}: {sid}")
+        if sid in seen:
+            raise SystemExit(f"Spotify-ID doppelt vergeben: {sid}")
+        seen.add(sid)
+    return songs
+
+
+def cell(i, mirrored):
+    """Linke untere Ecke von Karte i; Rückseiten sind spaltenweise gespiegelt."""
+    row, col = divmod(i, COLS)
+    if mirrored:
+        col = COLS - 1 - col
+    return X0 + col * CARD, Y0 + (ROWS - 1 - row) * CARD
+
+
+def backgrounds(c, songs, mirrored, color):
+    """Alle Flächen zuerst, damit der Überlauf keine Nachbarkarte verdeckt."""
+    for grow in (BLEED, 0):
+        for i, _ in enumerate(songs):
+            x, y = cell(i, mirrored)
+            c.setFillColor(color(i))
+            c.rect(x - grow, y - grow, CARD + 2 * grow, CARD + 2 * grow, stroke=0, fill=1)
+
+
+def crop_marks(c):
+    c.setStrokeColor(black)
+    c.setLineWidth(0.25)
+    gap, length = 3 * mm, 5 * mm
+    right, top = X0 + COLS * CARD, Y0 + ROWS * CARD
+    for i in range(COLS + 1):
+        x = X0 + i * CARD
+        c.line(x, Y0 - gap, x, Y0 - gap - length)
+        c.line(x, top + gap, x, top + gap + length)
+    for i in range(ROWS + 1):
+        y = Y0 + i * CARD
+        c.line(X0 - gap, y, X0 - gap - length, y)
+        c.line(right + gap, y, right + gap + length, y)
+
+
+def draw_front(c, x, y, song):
+    qx, qy = x + (CARD - QR) / 2, y + (CARD - QR) / 2
+    c.setFillColor(white)
+    c.roundRect(qx, qy, QR, QR, 2 * mm, stroke=0, fill=1)
+    qr = segno.make(f"https://open.spotify.com/track/{song['spotifyId']}", error="m", micro=False)
+    rows = [list(r) for r in qr.matrix_iter(border=4)]
+    m = QR / len(rows)
+    c.setFillColor(black)
+    path = c.beginPath()
+    for r, line in enumerate(rows):
+        for k, dark in enumerate(line):
+            if dark:
+                path.rect(qx + k * m, qy + QR - (r + 1) * m, m, m)
+    c.drawPath(path, stroke=0, fill=1)
+
+
+def fit(text, width, size, max_lines):
+    """Größte Schrift, bei der der Text in max_lines Zeilen passt."""
+    while True:
+        lines = simpleSplit(text, FONT, size, width)
+        fits = all(pdfmetrics.stringWidth(l, FONT, size) <= width for l in lines)
+        if fits and len(lines) <= max_lines:
+            # Zeilen angleichen, damit kein einzelnes Wort übrig bleibt
+            while len(narrower := simpleSplit(text, FONT, size, width - 1)) == len(lines) > 1:
+                if any(pdfmetrics.stringWidth(l, FONT, size) > width - 1 for l in narrower):
+                    break
+                lines, width = narrower, width - 1
+            return lines, size
+        size -= 0.5
+        if size < 6:
+            raise SystemExit(f"Text zu lang für die Karte: {text}")
+
+
+def draw_back(c, x, y, song):
+    cx, width = x + CARD / 2, CARD - 8 * mm
+    c.setFillColor(black)
+    c.setFont(FONT, 46)
+    c.drawCentredString(cx, y + CARD / 2 - 6.2 * mm, str(song["year"]))
+    lines, size = fit(song["artist"], width, 13, 2)
+    c.setFont(FONT, size)
+    for i, line in enumerate(lines):
+        c.drawCentredString(cx, y + CARD - 8 * mm - i * size * 1.25, line)
+    lines, size = fit(song["title"], width, 13, 2)
+    c.setFont(FONT, size)
+    for i, line in enumerate(lines):
+        c.drawCentredString(cx, y + 5 * mm + (len(lines) - 1 - i) * size * 1.25, line)
+
+
+def main():
+    pdfmetrics.registerFont(TTFont(FONT, str(HERE / "fonts" / "Anton-Regular.ttf")))
+    songs = load_songs()
+    c = canvas.Canvas(str(OUT), pagesize=A4, invariant=1)
+    c.setTitle("Deutschrap-Hitster Karten")
+    # Druckdialoge sollen nicht verkleinern
+    c.setViewerPreference("PrintScaling", "None")
+    c.setViewerPreference("Duplex", "DuplexFlipLongEdge")
+    per_page = COLS * ROWS
+    for start in range(0, len(songs), per_page):
+        batch = songs[start:start + per_page]
+        crop_marks(c)
+        backgrounds(c, batch, False, lambda i: HexColor("#17151F"))
+        for i, song in enumerate(batch):
+            draw_front(c, *cell(i, False), song)
+        c.showPage()
+        crop_marks(c)
+        backgrounds(c, batch, True, lambda i: HexColor(COLORS[(start + i) % len(COLORS)]))
+        for i, song in enumerate(batch):
+            draw_back(c, *cell(i, True), song)
+        c.showPage()
+    c.save()
+    print(f"{len(songs)} Karten -> {OUT}")
+
+
+if __name__ == "__main__":
+    main()

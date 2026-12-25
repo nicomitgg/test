@@ -1,0 +1,10 @@
+{
+  "name": "Deutschrap-Hitster",
+  "short_name": "Rap-Hitster",
+  "lang": "de",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#17151f",
+  "theme_color": "#17151f",
+  "icons": [{"src": "icon.png", "sizes": "512x512", "type": "image/png"}]
+}
