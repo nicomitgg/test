@@ -37,6 +37,8 @@ Druck zuerst Blatt 1 zur Probe. Danach an den Schnittmarken schneiden.
 
 **Nicht spicken:** Sperrbildschirm und Spotify-App zeigen den Titel, ebenso die normale Handykamera beim Scannen. Also immer in der Web-App scannen.
 
+**Musik läuft beim Scannen weiter:** Das ist Absicht. Ohne Ton legt das iPhone die Spotify-App nach kurzer Zeit schlafen. Passiert das doch, tippe in der Meldung auf "Spotify öffnen" und wechsle zurück, dann startet der Song von selbst. Die App schaltet in Spotify "Titel wiederholen" ein. Das bleibt nach dem Spiel an, bis du es dort ausschaltest.
+
 ## Eigene Karten
 
 Songs in `songs.json` oder `songs-asozial.json` ergänzen. Die `spotifyId` steht im Spotify-Link hinter `/track/`. Als Jahr zählt die Erstveröffentlichung. Dann:
