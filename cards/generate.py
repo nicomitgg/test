@@ -20,7 +20,7 @@ OUT = HERE / "karten.pdf"
 CARD = 65 * mm  # wie die Original-Hitster-Karten
 COLS, ROWS = 3, 4
 QR = 44 * mm  # inklusive Ruhezone
-BLEED = 2 * mm  # Farbe läuft außen über die Schnittkante
+BLEED = 2 * mm  # nur Vorderseite: läuft außen über die Schnittkante
 W, H = A4
 X0, Y0 = (W - COLS * CARD) / 2, (H - ROWS * CARD) / 2
 FONT = "Anton"
@@ -47,15 +47,17 @@ def cell(i, mirrored):
     return X0 + col * CARD, Y0 + (ROWS - 1 - row) * CARD
 
 
-def backgrounds(c, count, mirrored, color):
-    """Eine Farbe pro Blattseite: So ragt nie eine andere Farbe in eine Karte.
-
-    Alle Flächen kommen zuerst, damit der Überlauf keinen Inhalt verdeckt.
-    """
-    c.setFillColor(HexColor(color))
+def backgrounds(c, count, mirrored, bleed, color):
+    """Alle Flächen zuerst, damit der Überlauf keinen Inhalt verdeckt."""
     for i in range(count):
         x, y = cell(i, mirrored)
-        c.rect(x - BLEED, y - BLEED, CARD + 2 * BLEED, CARD + 2 * BLEED, stroke=0, fill=1)
+        c.setFillColor(HexColor(color(*divmod(i, COLS))))
+        c.rect(x - bleed, y - bleed, CARD + 2 * bleed, CARD + 2 * bleed, stroke=0, fill=1)
+
+
+def back_color(row, col):
+    """Nachbarn haben immer verschiedene Farben: Der Farbwechsel ist die Schnittlinie."""
+    return COLORS[(col + 2 * row) % len(COLORS)]
 
 
 def crop_marks(c):
@@ -131,12 +133,12 @@ def write_pdf(songs, out):
     for start in range(0, len(songs), per_page):
         batch = songs[start:start + per_page]
         crop_marks(c)
-        backgrounds(c, len(batch), False, "#17151F")
+        backgrounds(c, len(batch), False, BLEED, lambda row, col: "#17151F")
         for i, song in enumerate(batch):
             draw_front(c, *cell(i, False), song)
         c.showPage()
         crop_marks(c)
-        backgrounds(c, len(batch), True, COLORS[start // per_page % len(COLORS)])
+        backgrounds(c, len(batch), True, 0, back_color)  # Farbe endet genau an der Schnittkante
         for i, song in enumerate(batch):
             draw_back(c, *cell(i, True), song)
         c.showPage()
