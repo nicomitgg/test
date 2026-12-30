@@ -28,7 +28,7 @@ Am Handy lässt sich die Seite über "Zum Home-Bildschirm" wie eine App ablegen.
 
 Druck zuerst Blatt 1 zur Probe. Seitlich bleiben 7,5 mm Rand, das schaffen fast alle Drucker.
 
-Danach an den Schnittmarken schneiden. Die Karten liegen direkt aneinander, jede Kante braucht nur einen Schnitt. Jedes Blatt hat hinten eine einheitliche Farbe, damit bei kleinem Versatz keine fremde Farbe auf einer Karte landet.
+Danach mit der bunten Seite nach oben entlang der Farbwechsel schneiden. Die Karten liegen direkt aneinander, jede Kante braucht nur einen Schnitt.
 
 ## Spielen
 
