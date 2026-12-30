@@ -3,6 +3,7 @@
 Partyspiel mit Deutschrap: Karte scannen, Song hören, Jahr raten.
 
 - `cards/karten.pdf`: alle Karten zum Ausdrucken (6,5 x 6,5 cm, etwa wie die Original-Hitster-Karten)
+- `cards/geschenkkarte.pdf`: Karte mit dem QR-Code der Web-App zum Verschenken. Beschenkte mit eigenem Spotify-Konto vorher freigeben (siehe "Weitere Konten")
 - `docs/`: die Web-App für iPhone und Android
 - `songs.json`: Grundspiel mit 20 Songs
 - `songs-asozial.json`: 50 asoziale Songs (derbe Texte und Titel)
