@@ -30,6 +30,8 @@ Druck zuerst Blatt 1 zur Probe. Seitlich bleiben 7,5 mm Rand, das schaffen fast 
 
 Danach mit der bunten Seite nach oben entlang der Farbwechsel schneiden. Die Karten liegen direkt aneinander, jede Kante braucht nur einen Schnitt.
 
+Die Karten sind gemischt, auch ein Teil der Blätter ergibt schon ein gutes Spiel. Den Rest kannst du später drucken. Kommen Songs dazu, ändert sich die Reihenfolge: Dann alles neu drucken, sonst fehlen Karten oder sind doppelt.
+
 ## Spielen
 
 1. Spotify öffnen, kurz etwas abspielen und zurück zur Web-App wechseln. Dann ist das Handy (oder die Box) als Gerät auswählbar.
