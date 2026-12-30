@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Erzeugt aus jeder Songliste ein Druck-PDF (A4, beidseitig, lange Kante)."""
+"""Erzeugt aus allen Songlisten ein Druck-PDF (A4, beidseitig, lange Kante)."""
 import json
 import re
 from pathlib import Path
@@ -14,14 +14,12 @@ from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.pdfgen import canvas
 
 HERE = Path(__file__).resolve().parent
-DECKS = {
-    HERE.parent / "songs.json": HERE / "karten.pdf",
-    HERE.parent / "songs-asozial.json": HERE / "karten-asozial.pdf",
-}
+LISTS = ["songs.json", "songs-asozial.json", "songs-hits.json"]
+OUT = HERE / "karten.pdf"
 
-CARD = 50 * mm
+CARD = 65 * mm  # wie die Original-Hitster-Karten
 COLS, ROWS = 3, 4
-QR = 34 * mm  # inklusive Ruhezone
+QR = 44 * mm  # inklusive Ruhezone
 BLEED = 2 * mm  # Farbe läuft außen über die Schnittkante
 W, H = A4
 X0, Y0 = (W - COLS * CARD) / 2, (H - ROWS * CARD) / 2
@@ -49,19 +47,21 @@ def cell(i, mirrored):
     return X0 + col * CARD, Y0 + (ROWS - 1 - row) * CARD
 
 
-def backgrounds(c, songs, mirrored, color):
-    """Alle Flächen zuerst, damit der Überlauf keine Nachbarkarte verdeckt."""
-    for grow in (BLEED, 0):
-        for i, _ in enumerate(songs):
-            x, y = cell(i, mirrored)
-            c.setFillColor(color(i))
-            c.rect(x - grow, y - grow, CARD + 2 * grow, CARD + 2 * grow, stroke=0, fill=1)
+def backgrounds(c, count, mirrored, color):
+    """Eine Farbe pro Blattseite: So ragt nie eine andere Farbe in eine Karte.
+
+    Alle Flächen kommen zuerst, damit der Überlauf keinen Inhalt verdeckt.
+    """
+    c.setFillColor(HexColor(color))
+    for i in range(count):
+        x, y = cell(i, mirrored)
+        c.rect(x - BLEED, y - BLEED, CARD + 2 * BLEED, CARD + 2 * BLEED, stroke=0, fill=1)
 
 
 def crop_marks(c):
     c.setStrokeColor(black)
     c.setLineWidth(0.25)
-    gap, length = 3 * mm, 5 * mm
+    gap, length = 2.5 * mm, 2 * mm  # seitlich sind nur 7,5 mm Platz
     right, top = X0 + COLS * CARD, Y0 + ROWS * CARD
     for i in range(COLS + 1):
         x = X0 + i * CARD
@@ -76,7 +76,7 @@ def crop_marks(c):
 def draw_front(c, x, y, song):
     qx, qy = x + (CARD - QR) / 2, y + (CARD - QR) / 2
     c.setFillColor(white)
-    c.roundRect(qx, qy, QR, QR, 2 * mm, stroke=0, fill=1)
+    c.roundRect(qx, qy, QR, QR, 2.5 * mm, stroke=0, fill=1)
     qr = segno.make(f"https://open.spotify.com/track/{song['spotifyId']}", error="m", micro=False)
     rows = [list(r) for r in qr.matrix_iter(border=4)]
     m = QR / len(rows)
@@ -107,18 +107,18 @@ def fit(text, width, size, max_lines):
 
 
 def draw_back(c, x, y, song):
-    cx, width = x + CARD / 2, CARD - 8 * mm
+    cx, width = x + CARD / 2, CARD - 12 * mm
     c.setFillColor(black)
-    c.setFont(FONT, 46)
-    c.drawCentredString(cx, y + CARD / 2 - 6.2 * mm, str(song["year"]))
-    lines, size = fit(song["artist"], width, 13, 2)
+    c.setFont(FONT, 58)
+    c.drawCentredString(cx, y + CARD / 2 - 7.8 * mm, str(song["year"]))
+    lines, size = fit(song["artist"], width, 16, 2)
     c.setFont(FONT, size)
     for i, line in enumerate(lines):
-        c.drawCentredString(cx, y + CARD - 8 * mm - i * size * 1.25, line)
-    lines, size = fit(song["title"], width, 13, 2)
+        c.drawCentredString(cx, y + CARD - 12 * mm - i * size * 1.25, line)
+    lines, size = fit(song["title"], width, 16, 2)
     c.setFont(FONT, size)
     for i, line in enumerate(lines):
-        c.drawCentredString(cx, y + 5 * mm + (len(lines) - 1 - i) * size * 1.25, line)
+        c.drawCentredString(cx, y + 8 * mm + (len(lines) - 1 - i) * size * 1.25, line)
 
 
 def write_pdf(songs, out):
@@ -131,12 +131,12 @@ def write_pdf(songs, out):
     for start in range(0, len(songs), per_page):
         batch = songs[start:start + per_page]
         crop_marks(c)
-        backgrounds(c, batch, False, lambda i: HexColor("#17151F"))
+        backgrounds(c, len(batch), False, "#17151F")
         for i, song in enumerate(batch):
             draw_front(c, *cell(i, False), song)
         c.showPage()
         crop_marks(c)
-        backgrounds(c, batch, True, lambda i: HexColor(COLORS[(start + i) % len(COLORS)]))
+        backgrounds(c, len(batch), True, COLORS[start // per_page % len(COLORS)])
         for i, song in enumerate(batch):
             draw_back(c, *cell(i, True), song)
         c.showPage()
@@ -147,8 +147,8 @@ def write_pdf(songs, out):
 def main():
     pdfmetrics.registerFont(TTFont(FONT, str(HERE / "fonts" / "Anton-Regular.ttf")))
     seen = set()  # über alle Listen, damit kein Song doppelt vorkommt
-    for source, out in DECKS.items():
-        write_pdf(load_songs(source, seen), out)
+    songs = [s for name in LISTS for s in load_songs(HERE.parent / name, seen)]
+    write_pdf(songs, OUT)
 
 
 if __name__ == "__main__":
