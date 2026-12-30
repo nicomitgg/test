@@ -184,7 +184,7 @@ def write_gift(out):
         c.drawString(x + 7.5 * mm, y + (43.5 - i * 7) * mm, f"{i + 1}.")
         c.drawString(x + 13 * mm, y + (43.5 - i * 7) * mm, step)
     c.drawString(x + 13 * mm, y + 23.5 * mm, "Interpret und Song raten")
-    text(9.5, 15, "Schick mir vorher deinen Spotify-Namen")
+    text(9.5, 15, "Schick Nico vorher deinen Spotify-Namen")
     text(9.5, 10.5, "und deine E-Mail, sonst geht es nicht.")
     text(9.5, 5, "Spotify Premium nötig")
     c.showPage()
