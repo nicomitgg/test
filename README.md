@@ -2,10 +2,11 @@
 
 Partyspiel mit Deutschrap: Karte scannen, Song hören, Jahr raten.
 
-- `cards/karten.pdf`: 20 Karten (5 x 5 cm) zum Ausdrucken
-- `cards/karten-asozial.pdf`: Erweiterung mit 50 asozialen Songs (derbe Texte und Titel)
+- `cards/karten.pdf`: alle Karten zum Ausdrucken (6,5 x 6,5 cm, etwa wie die Original-Hitster-Karten)
 - `docs/`: die Web-App für iPhone und Android
-- `songs.json`, `songs-asozial.json`: die Songlisten
+- `songs.json`: Grundspiel mit 20 Songs
+- `songs-asozial.json`: 50 asoziale Songs (derbe Texte und Titel)
+- `songs-hits.json`: die meistgestreamten Songs von 26 Interpreten
 
 ## Einrichten
 
@@ -20,12 +21,14 @@ Am Handy lässt sich die Seite über "Zum Home-Bildschirm" wie eine App ablegen.
 
 ## Drucken
 
-`cards/karten.pdf` und `cards/karten-asozial.pdf` auf A4 drucken, am besten auf Papier ab 200 g/m²:
+`cards/karten.pdf` auf A4 drucken, am besten auf Papier ab 200 g/m²:
 
 - **Beidseitig, an langer Kante spiegeln**
 - **100 % / tatsächliche Größe**, nicht "an Seite anpassen"
 
-Druck zuerst Blatt 1 zur Probe. Danach an den Schnittmarken schneiden.
+Druck zuerst Blatt 1 zur Probe. Seitlich bleiben 7,5 mm Rand, das schaffen fast alle Drucker.
+
+Danach an den Schnittmarken schneiden. Die Karten liegen direkt aneinander, jede Kante braucht nur einen Schnitt. Jedes Blatt hat hinten eine einheitliche Farbe, damit bei kleinem Versatz keine fremde Farbe auf einer Karte landet.
 
 ## Spielen
 
@@ -41,7 +44,7 @@ Druck zuerst Blatt 1 zur Probe. Danach an den Schnittmarken schneiden.
 
 ## Eigene Karten
 
-Songs in `songs.json` oder `songs-asozial.json` ergänzen. Die `spotifyId` steht im Spotify-Link hinter `/track/`. Als Jahr zählt die Erstveröffentlichung. Dann:
+Songs in einer der drei Listen ergänzen. Die `spotifyId` steht im Spotify-Link hinter `/track/`. Als Jahr zählt die Erstveröffentlichung. Dann:
 
 ```sh
 pip install -r cards/requirements.txt
