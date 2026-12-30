@@ -178,12 +178,15 @@ def write_gift(out):
 
     base(COLORS[0], 0)
     c.setFillColor(black)
-    text(20, 51, "Deutschrap-Hitster")
+    text(20, 53, "Deutschrap-Hitster")
     c.setFont(FONT, 12)
-    for i, step in enumerate(["QR-Code scannen", "Mit Spotify anmelden", "Karte scannen, Jahr raten"]):
-        c.drawString(x + 7.5 * mm, y + (37 - i * 9) * mm, f"{i + 1}.")
-        c.drawString(x + 13 * mm, y + (37 - i * 9) * mm, step)
-    text(9, 7, "Spotify Premium nötig")
+    for i, step in enumerate(["QR-Code scannen", "Mit Spotify anmelden", "Karte scannen und Jahr,"]):
+        c.drawString(x + 7.5 * mm, y + (43.5 - i * 7) * mm, f"{i + 1}.")
+        c.drawString(x + 13 * mm, y + (43.5 - i * 7) * mm, step)
+    c.drawString(x + 13 * mm, y + 23.5 * mm, "Interpret und Song raten")
+    text(9.5, 15, "Schick Nico vorher deinen Spotify-Namen")
+    text(9.5, 10.5, "und deine E-Mail, sonst geht es nicht.")
+    text(9.5, 5, "Spotify Premium nötig")
     c.showPage()
     c.save()
     print(f"Geschenkkarte -> {out}")
