@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Erzeugt aus allen Songlisten ein Druck-PDF (A4, beidseitig, lange Kante)."""
 import json
+import random
 import re
 from pathlib import Path
 
@@ -37,6 +38,25 @@ def load_songs(source, seen):
             raise SystemExit(f"Spotify-ID doppelt vergeben: {sid}")
         seen.add(sid)
     return songs
+
+
+def mix(songs):
+    """Mischt so, dass jeder Interpret über den ganzen Stapel verteilt ist.
+
+    Der feste Startwert hält die Reihenfolge gleich, damit man Blätter nach
+    und nach drucken kann.
+    """
+    rng = random.Random(1)
+    groups = {}
+    for s in songs:
+        lead = re.split(r" feat\. |, | & (?!Abdi|Ford)| \(", s["artist"])[0]
+        groups.setdefault(lead, []).append(s)
+    placed = []
+    for group in groups.values():
+        rng.shuffle(group)
+        offset = rng.random()
+        placed += [((i + offset) / len(group), s) for i, s in enumerate(group)]
+    return [s for _, s in sorted(placed, key=lambda p: p[0])]
 
 
 def cell(i, mirrored):
@@ -150,7 +170,7 @@ def main():
     pdfmetrics.registerFont(TTFont(FONT, str(HERE / "fonts" / "Anton-Regular.ttf")))
     seen = set()  # über alle Listen, damit kein Song doppelt vorkommt
     songs = [s for name in LISTS for s in load_songs(HERE.parent / name, seen)]
-    write_pdf(songs, OUT)
+    write_pdf(mix(songs), OUT)
 
 
 if __name__ == "__main__":
