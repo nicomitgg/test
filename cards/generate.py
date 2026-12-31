@@ -3,6 +3,7 @@
 import json
 import random
 import re
+import sys
 from pathlib import Path
 
 import segno
@@ -17,6 +18,8 @@ from reportlab.pdfgen import canvas
 HERE = Path(__file__).resolve().parent
 LISTS = ["songs.json", "songs-asozial.json", "songs-hits.json"]
 OUT = HERE / "karten.pdf"
+PLAYLIST = HERE / "karten-playlist.pdf"
+SPECIAL = HERE / "karten-special-edition.pdf"  # enthält Namen, bleibt lokal (.gitignore)
 GIFT = HERE / "geschenkkarte.pdf"
 APP_URL = "https://nicomitgg.github.io/test/"
 DARK = "#17151F"
@@ -192,19 +195,35 @@ def write_gift(out):
     print(f"Geschenkkarte -> {out}")
 
 
-def write_pdf(songs, out):
+def draw_title(c, x, y, names, color):
+    c.setFillColor(color)
+    for line, size, height in [(names, 17, 47), ("HITSTER", 44, 25), ("Special Edition", 21, 11.5)]:
+        size = min(size, size * (CARD - 10 * mm) / pdfmetrics.stringWidth(line, FONT, size))
+        c.setFont(FONT, size)
+        c.drawCentredString(x + CARD / 2, y + height * mm, line)
+
+
+def write_pdf(songs, out, title=None):
+    """Mit title kommt nach dem letzten Song eine Titelkarte dazu."""
     c = new_pdf(out, "Deutschrap-Hitster Karten")
     per_page = COLS * ROWS
-    for start in range(0, len(songs), per_page):
-        batch = songs[start:start + per_page]
+    cards = songs + ([None] if title else [])
+    for start in range(0, len(cards), per_page):
+        batch = cards[start:start + per_page]
         crop_marks(c)
         backgrounds(c, len(batch), False, BLEED, lambda row, col: DARK)
         for i, song in enumerate(batch):
+            if song is None:
+                draw_title(c, *cell(i, False), title, white)
+                continue
             draw_qr(c, *cell(i, False), f"https://open.spotify.com/track/{song['spotifyId']}")
         c.showPage()
         crop_marks(c)
         backgrounds(c, len(batch), True, 0, back_color)  # Farbe endet genau an der Schnittkante
         for i, song in enumerate(batch):
+            if song is None:
+                draw_title(c, *cell(i, True), title, black)
+                continue
             draw_back(c, *cell(i, True), song)
         c.showPage()
     c.save()
@@ -216,6 +235,11 @@ def main():
     seen = set()  # über alle Listen, damit kein Song doppelt vorkommt
     songs = [s for name in LISTS for s in load_songs(HERE.parent / name, seen)]
     write_pdf(mix(songs), OUT)
+    # Eigenes Paket, darf Songs aus den anderen Listen enthalten
+    playlist = mix(load_songs(HERE.parent / "songs-playlist.json", set()))
+    write_pdf(playlist, PLAYLIST)
+    if len(sys.argv) > 1:  # Namen für die Titelkarte, z. B. "Anna, Ben & Cem"
+        write_pdf(playlist, SPECIAL, sys.argv[1])
     write_gift(GIFT)
 
 
