@@ -3,7 +3,6 @@
 import json
 import random
 import re
-import sys
 from pathlib import Path
 
 import segno
@@ -18,8 +17,7 @@ from reportlab.pdfgen import canvas
 HERE = Path(__file__).resolve().parent
 LISTS = ["songs.json", "songs-asozial.json", "songs-hits.json"]
 OUT = HERE / "karten.pdf"
-PLAYLIST = HERE / "karten-playlist.pdf"
-SPECIAL = HERE / "karten-special-edition.pdf"  # enthält Namen, bleibt lokal (.gitignore)
+LUMPEN = HERE / "karten-lumpen-edition.pdf"
 GIFT = HERE / "geschenkkarte.pdf"
 APP_URL = "https://nicomitgg.github.io/test/"
 DARK = "#17151F"
@@ -158,53 +156,57 @@ def new_pdf(out, title):
     return c
 
 
+def centered(c, x, y, size, line):
+    c.setFont(FONT, size)
+    c.drawCentredString(x + CARD / 2, y, line)
+
+
+def draw_info_front(c, x, y, heading):
+    """Karte mit dem QR-Code der Web-App."""
+    draw_qr(c, x, y, APP_URL)
+    c.setFillColor(white)
+    centered(c, x, y + 57.2 * mm, 15, heading)
+    centered(c, x, y + 4.6 * mm, 9.5, "Mit der Handykamera scannen")
+
+
+def draw_info_back(c, x, y, heading):
+    """Kurzanleitung zum Spiel."""
+    c.setFillColor(black)
+    size = min(20, 20 * (CARD - 10 * mm) / pdfmetrics.stringWidth(heading, FONT, 20))
+    # Kleinere Überschriften rücken hoch, damit der Abstand oben gleich bleibt (0.86 = Großbuchstabenhöhe)
+    centered(c, x, y + 53 * mm + (20 - size) * 0.86, size, heading)
+    c.setFont(FONT, 12)
+    for i, line in enumerate(["QR-Code scannen", "Mit Spotify anmelden", "Karte scannen und Jahr,"]):
+        c.drawString(x + 7.5 * mm, y + (43.5 - i * 7) * mm, f"{i + 1}.")
+        c.drawString(x + 13 * mm, y + (43.5 - i * 7) * mm, line)
+    c.drawString(x + 13 * mm, y + 23.5 * mm, "Interpret und Song raten")
+    centered(c, x, y + 15 * mm, 9.5, "Schick Nico vorher deinen Spotify-Namen")
+    centered(c, x, y + 10.5 * mm, 9.5, "und deine E-Mail, sonst geht es nicht.")
+    centered(c, x, y + 5 * mm, 9.5, "Spotify Premium nötig")
+
+
 def write_gift(out):
     """Eine Karte mit dem QR-Code der Web-App, auf beiden Seiten in der Blattmitte."""
     c = new_pdf(out, "Deutschrap-Hitster Geschenkkarte")
-    x, y, cx = (W - CARD) / 2, (H - CARD) / 2, W / 2
+    x, y = (W - CARD) / 2, (H - CARD) / 2
 
     def base(color, bleed):
         crop_marks(c, x, y, 1, 1)
         c.setFillColor(HexColor(color))
         c.rect(x - bleed, y - bleed, CARD + 2 * bleed, CARD + 2 * bleed, stroke=0, fill=1)
 
-    def text(size, height, line):
-        c.setFont(FONT, size)
-        c.drawCentredString(cx, y + height * mm, line)
-
     base(DARK, BLEED)
-    draw_qr(c, x, y, APP_URL)
-    c.setFillColor(white)
-    text(15, 57.2, "Deutschrap-Hitster")
-    text(9.5, 4.6, "Mit der Handykamera scannen")
+    draw_info_front(c, x, y, "Deutschrap-Hitster")
     c.showPage()
-
     base(COLORS[0], 0)
-    c.setFillColor(black)
-    text(20, 53, "Deutschrap-Hitster")
-    c.setFont(FONT, 12)
-    for i, step in enumerate(["QR-Code scannen", "Mit Spotify anmelden", "Karte scannen und Jahr,"]):
-        c.drawString(x + 7.5 * mm, y + (43.5 - i * 7) * mm, f"{i + 1}.")
-        c.drawString(x + 13 * mm, y + (43.5 - i * 7) * mm, step)
-    c.drawString(x + 13 * mm, y + 23.5 * mm, "Interpret und Song raten")
-    text(9.5, 15, "Schick Nico vorher deinen Spotify-Namen")
-    text(9.5, 10.5, "und deine E-Mail, sonst geht es nicht.")
-    text(9.5, 5, "Spotify Premium nötig")
+    draw_info_back(c, x, y, "Deutschrap-Hitster")
     c.showPage()
     c.save()
     print(f"Geschenkkarte -> {out}")
 
 
-def draw_title(c, x, y, names, color):
-    c.setFillColor(color)
-    for line, size, height in [(names, 17, 47), ("HITSTER", 44, 25), ("Special Edition", 21, 11.5)]:
-        size = min(size, size * (CARD - 10 * mm) / pdfmetrics.stringWidth(line, FONT, size))
-        c.setFont(FONT, size)
-        c.drawCentredString(x + CARD / 2, y + height * mm, line)
-
-
 def write_pdf(songs, out, title=None):
-    """Mit title kommt nach dem letzten Song eine Titelkarte dazu."""
+    """Mit title kommt nach dem letzten Song eine Karte mit Kurzanleitung dazu."""
     c = new_pdf(out, "Deutschrap-Hitster Karten")
     per_page = COLS * ROWS
     cards = songs + ([None] if title else [])
@@ -214,7 +216,7 @@ def write_pdf(songs, out, title=None):
         backgrounds(c, len(batch), False, BLEED, lambda row, col: DARK)
         for i, song in enumerate(batch):
             if song is None:
-                draw_title(c, *cell(i, False), title, white)
+                draw_info_front(c, *cell(i, False), title)
                 continue
             draw_qr(c, *cell(i, False), f"https://open.spotify.com/track/{song['spotifyId']}")
         c.showPage()
@@ -222,7 +224,7 @@ def write_pdf(songs, out, title=None):
         backgrounds(c, len(batch), True, 0, back_color)  # Farbe endet genau an der Schnittkante
         for i, song in enumerate(batch):
             if song is None:
-                draw_title(c, *cell(i, True), title, black)
+                draw_info_back(c, *cell(i, True), title)
                 continue
             draw_back(c, *cell(i, True), song)
         c.showPage()
@@ -237,9 +239,7 @@ def main():
     write_pdf(mix(songs), OUT)
     # Eigenes Paket, darf Songs aus den anderen Listen enthalten
     playlist = mix(load_songs(HERE.parent / "songs-playlist.json", set()))
-    write_pdf(playlist, PLAYLIST)
-    if len(sys.argv) > 1:  # Namen für die Titelkarte, z. B. "Anna, Ben & Cem"
-        write_pdf(playlist, SPECIAL, sys.argv[1])
+    write_pdf(playlist, LUMPEN, "Hitster Lumpen Edition")
     write_gift(GIFT)
 
 
