@@ -158,49 +158,60 @@ def new_pdf(out, title):
     return c
 
 
+def centered(c, x, y, size, line):
+    c.setFont(FONT, size)
+    c.drawCentredString(x + CARD / 2, y, line)
+
+
+def draw_info_front(c, x, y, heading):
+    """Karte mit dem QR-Code der Web-App."""
+    draw_qr(c, x, y, APP_URL)
+    c.setFillColor(white)
+    centered(c, x, y + 57.2 * mm, 15, heading)
+    centered(c, x, y + 4.6 * mm, 9.5, "Mit der Handykamera scannen")
+
+
+def draw_info_back(c, x, y, names=None):
+    """Kurzanleitung; mit names wird die Überschrift zweizeilig."""
+    c.setFillColor(black)
+    if names:
+        size = min(17, 17 * (CARD - 10 * mm) / pdfmetrics.stringWidth(names, FONT, 17))
+        # Oberkante wie bei der einzeiligen Überschrift
+        ascent = 0.86  # Höhe der Großbuchstaben in Anton
+        centered(c, x, y + 53 * mm + (20 - size) * ascent, size, names)
+        centered(c, x, y + 48.3 * mm, 13, "Hitster Special Edition")
+        top, step = 41.3, 6.4
+    else:
+        centered(c, x, y + 53 * mm, 20, "Deutschrap-Hitster")
+        top, step = 43.5, 7
+    c.setFont(FONT, 12)
+    for i, line in enumerate(["QR-Code scannen", "Mit Spotify anmelden", "Karte scannen und Jahr,"]):
+        c.drawString(x + 7.5 * mm, y + (top - i * step) * mm, f"{i + 1}.")
+        c.drawString(x + 13 * mm, y + (top - i * step) * mm, line)
+    c.drawString(x + 13 * mm, y + (top - 2 * step - 6) * mm, "Interpret und Song raten")
+    centered(c, x, y + 15 * mm, 9.5, "Schick Nico vorher deinen Spotify-Namen")
+    centered(c, x, y + 10.5 * mm, 9.5, "und deine E-Mail, sonst geht es nicht.")
+    centered(c, x, y + 5 * mm, 9.5, "Spotify Premium nötig")
+
+
 def write_gift(out):
     """Eine Karte mit dem QR-Code der Web-App, auf beiden Seiten in der Blattmitte."""
     c = new_pdf(out, "Deutschrap-Hitster Geschenkkarte")
-    x, y, cx = (W - CARD) / 2, (H - CARD) / 2, W / 2
+    x, y = (W - CARD) / 2, (H - CARD) / 2
 
     def base(color, bleed):
         crop_marks(c, x, y, 1, 1)
         c.setFillColor(HexColor(color))
         c.rect(x - bleed, y - bleed, CARD + 2 * bleed, CARD + 2 * bleed, stroke=0, fill=1)
 
-    def text(size, height, line):
-        c.setFont(FONT, size)
-        c.drawCentredString(cx, y + height * mm, line)
-
     base(DARK, BLEED)
-    draw_qr(c, x, y, APP_URL)
-    c.setFillColor(white)
-    text(15, 57.2, "Deutschrap-Hitster")
-    text(9.5, 4.6, "Mit der Handykamera scannen")
+    draw_info_front(c, x, y, "Deutschrap-Hitster")
     c.showPage()
-
     base(COLORS[0], 0)
-    c.setFillColor(black)
-    text(20, 53, "Deutschrap-Hitster")
-    c.setFont(FONT, 12)
-    for i, step in enumerate(["QR-Code scannen", "Mit Spotify anmelden", "Karte scannen und Jahr,"]):
-        c.drawString(x + 7.5 * mm, y + (43.5 - i * 7) * mm, f"{i + 1}.")
-        c.drawString(x + 13 * mm, y + (43.5 - i * 7) * mm, step)
-    c.drawString(x + 13 * mm, y + 23.5 * mm, "Interpret und Song raten")
-    text(9.5, 15, "Schick Nico vorher deinen Spotify-Namen")
-    text(9.5, 10.5, "und deine E-Mail, sonst geht es nicht.")
-    text(9.5, 5, "Spotify Premium nötig")
+    draw_info_back(c, x, y)
     c.showPage()
     c.save()
     print(f"Geschenkkarte -> {out}")
-
-
-def draw_title(c, x, y, names, color):
-    c.setFillColor(color)
-    for line, size, height in [(names, 17, 47), ("HITSTER", 44, 25), ("Special Edition", 21, 11.5)]:
-        size = min(size, size * (CARD - 10 * mm) / pdfmetrics.stringWidth(line, FONT, size))
-        c.setFont(FONT, size)
-        c.drawCentredString(x + CARD / 2, y + height * mm, line)
 
 
 def write_pdf(songs, out, title=None):
@@ -214,7 +225,7 @@ def write_pdf(songs, out, title=None):
         backgrounds(c, len(batch), False, BLEED, lambda row, col: DARK)
         for i, song in enumerate(batch):
             if song is None:
-                draw_title(c, *cell(i, False), title, white)
+                draw_info_front(c, *cell(i, False), "Hitster Special Edition")
                 continue
             draw_qr(c, *cell(i, False), f"https://open.spotify.com/track/{song['spotifyId']}")
         c.showPage()
@@ -222,7 +233,7 @@ def write_pdf(songs, out, title=None):
         backgrounds(c, len(batch), True, 0, back_color)  # Farbe endet genau an der Schnittkante
         for i, song in enumerate(batch):
             if song is None:
-                draw_title(c, *cell(i, True), title, black)
+                draw_info_back(c, *cell(i, True), title)
                 continue
             draw_back(c, *cell(i, True), song)
         c.showPage()
