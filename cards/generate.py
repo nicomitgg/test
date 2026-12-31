@@ -19,7 +19,7 @@ HERE = Path(__file__).resolve().parent
 LISTS = ["songs.json", "songs-asozial.json", "songs-hits.json"]
 OUT = HERE / "karten.pdf"
 PLAYLIST = HERE / "karten-playlist.pdf"
-SPECIAL = HERE / "karten-special-edition.pdf"  # enthält Namen, bleibt lokal (.gitignore)
+LUMPEN = HERE / "karten-lumpen-edition.pdf"  # enthält Namen, bleibt lokal (.gitignore)
 GIFT = HERE / "geschenkkarte.pdf"
 APP_URL = "https://nicomitgg.github.io/test/"
 DARK = "#17151F"
@@ -179,7 +179,7 @@ def draw_info_back(c, x, y, names=None):
         # Oberkante wie bei der einzeiligen Überschrift
         ascent = 0.86  # Höhe der Großbuchstaben in Anton
         centered(c, x, y + 53 * mm + (20 - size) * ascent, size, names)
-        centered(c, x, y + 48.3 * mm, 13, "Hitster Special Edition")
+        centered(c, x, y + 48.3 * mm, 13, "Hitster Lumpen Edition")
         top, step = 41.3, 6.4
     else:
         centered(c, x, y + 53 * mm, 20, "Deutschrap-Hitster")
@@ -225,7 +225,7 @@ def write_pdf(songs, out, title=None):
         backgrounds(c, len(batch), False, BLEED, lambda row, col: DARK)
         for i, song in enumerate(batch):
             if song is None:
-                draw_info_front(c, *cell(i, False), "Hitster Special Edition")
+                draw_info_front(c, *cell(i, False), "Hitster Lumpen Edition")
                 continue
             draw_qr(c, *cell(i, False), f"https://open.spotify.com/track/{song['spotifyId']}")
         c.showPage()
@@ -250,7 +250,7 @@ def main():
     playlist = mix(load_songs(HERE.parent / "songs-playlist.json", set()))
     write_pdf(playlist, PLAYLIST)
     if len(sys.argv) > 1:  # Namen für die Titelkarte, z. B. "Anna, Ben & Cem"
-        write_pdf(playlist, SPECIAL, sys.argv[1])
+        write_pdf(playlist, LUMPEN, sys.argv[1])
     write_gift(GIFT)
 
 

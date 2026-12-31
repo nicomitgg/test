@@ -3,7 +3,7 @@
 Partyspiel mit Deutschrap: Karte scannen, Song hören, Jahr raten.
 
 - `cards/karten.pdf`: alle Karten zum Ausdrucken (6,5 x 6,5 cm, etwa wie die Original-Hitster-Karten)
-- `cards/karten-playlist.pdf`: eigenes Paket mit 50 Songs quer durch die Genres. 7 davon gibt es auch in `karten.pdf`. Mit Titelkarte: `python3 cards/generate.py "Name, Name & Name"` erzeugt zusätzlich `cards/karten-special-edition.pdf` (bleibt lokal)
+- `cards/karten-playlist.pdf`: eigenes Paket mit 50 Songs quer durch die Genres. 7 davon gibt es auch in `karten.pdf`. Mit Titelkarte: `python3 cards/generate.py "Name, Name & Name"` erzeugt zusätzlich `cards/karten-lumpen-edition.pdf` (bleibt lokal)
 - `cards/geschenkkarte.pdf`: Karte mit dem QR-Code der Web-App zum Verschenken. Beschenkte mit eigenem Spotify-Konto vorher freigeben (siehe "Weitere Konten")
 - `docs/`: die Web-App für iPhone und Android
 - `songs.json`: Grundspiel mit 20 Songs
